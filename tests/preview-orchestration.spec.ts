@@ -99,7 +99,9 @@ test.describe("preview orchestration and catalog hierarchy", () => {
     await expect(host).toHaveAttribute("data-preview-mounted", "false");
     await expect(host).toHaveAttribute("data-preview-playing", "false");
 
-    await host.scrollIntoViewIfNeeded();
+    await host.evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
     await expect(host).toHaveAttribute("data-preview-visible", "true");
     await expect(host).toHaveAttribute("data-preview-mounted", "true");
     await expect(host).toHaveAttribute("data-preview-playing", "true");
@@ -119,12 +121,16 @@ test.describe("preview orchestration and catalog hierarchy", () => {
       )
       .toBe(true);
 
-    await page.locator("main h1").scrollIntoViewIfNeeded();
+    await page
+      .locator("main h1")
+      .evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(host).toHaveAttribute("data-preview-visible", "false");
     await expect(host).toHaveAttribute("data-preview-mounted", "false");
     await expect(host).toHaveAttribute("data-preview-playing", "false");
 
-    await host.scrollIntoViewIfNeeded();
+    await host.evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
     await expect(host).toHaveAttribute("data-preview-mounted", "true");
     await expect
       .poll(async () => Number(await host.getAttribute("data-preview-cycle")))
@@ -142,7 +148,9 @@ test.describe("preview orchestration and catalog hierarchy", () => {
     const catalogHost = page.locator('[data-preview-slug="text-reveal"]');
     await expect(catalogHost).toHaveAttribute("data-preview-behavior", "once-replay");
     await expect(catalogHost).toHaveAttribute("data-preview-mounted", "false");
-    await catalogHost.scrollIntoViewIfNeeded();
+    await catalogHost.evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
     await expect(catalogHost).toHaveAttribute("data-preview-mounted", "true");
     await expect(catalogHost).toHaveAttribute("data-preview-playing", "true");
 
@@ -174,7 +182,9 @@ test.describe("preview orchestration and catalog hierarchy", () => {
 
     const host = page.locator('[data-preview-slug="ripple-effect"]');
     await expect(host).toHaveAttribute("data-preview-behavior", "interaction");
-    await host.scrollIntoViewIfNeeded();
+    await host.evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
     await expect(host).toHaveAttribute("data-preview-active", "true");
     await expect(host).toHaveAttribute("data-preview-playing", "false");
 
@@ -185,7 +195,9 @@ test.describe("preview orchestration and catalog hierarchy", () => {
       .poll(async () => Number(await surface.getAttribute("data-ripple-count")))
       .toBeGreaterThan(0);
 
-    await page.locator("main h1").scrollIntoViewIfNeeded();
+    await page
+      .locator("main h1")
+      .evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(host).toHaveAttribute("data-preview-active", "false");
     await expect(host).toHaveAttribute("data-preview-mounted", "false");
 

@@ -136,7 +136,9 @@ async function snapshot(page: Page) {
 async function mountPreview(page: Page, slug: string) {
   await page.goto(`/components/${slug}`, { waitUntil: "domcontentloaded" });
   const host = page.locator(`[data-preview-slug="${slug}"]`);
-  await host.scrollIntoViewIfNeeded();
+  await host.evaluate((element) =>
+    element.scrollIntoView({ block: "center" }),
+  );
   await expect(host).toHaveAttribute("data-preview-mounted", "true");
   await expect(host.locator("[data-preview-instance]")).toBeVisible();
   return host;

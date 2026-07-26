@@ -121,7 +121,9 @@ test.describe("all registry detail pages", () => {
         ).toBeVisible();
 
         const host = page.locator(`[data-preview-slug="${entry.slug}"]`);
-        await host.scrollIntoViewIfNeeded();
+        await host.evaluate((element) =>
+          element.scrollIntoView({ block: "center" }),
+        );
         await expect(host).toHaveAttribute("data-preview-mounted", "true");
         await expect(host.locator("[data-preview-instance]")).toBeVisible();
         if ((await host.locator("img").count()) > 0) {
@@ -190,7 +192,9 @@ test.describe("all registry detail pages", () => {
           await page
             .locator(`[data-detail-material="${material}"]`)
             .click();
-          await host.scrollIntoViewIfNeeded();
+          await host.evaluate((element) =>
+            element.scrollIntoView({ block: "center" }),
+          );
           await expect(host).toHaveAttribute("data-preview-mounted", "true");
           await expect(host).toHaveAttribute("data-preview-material", material);
           await expect(host.locator("[data-preview-instance]")).toBeVisible();
@@ -255,7 +259,9 @@ test.describe("all registry detail pages", () => {
           await expect(host).toHaveAttribute("data-preview-mounted", "false");
           await expect(host).toHaveAttribute("data-preview-playing", "false");
 
-          await host.scrollIntoViewIfNeeded();
+          await host.evaluate((element) =>
+            element.scrollIntoView({ block: "center" }),
+          );
           await expect(host).toHaveAttribute("data-preview-mounted", "true");
           await expect(host).toHaveAttribute("data-preview-playing", "true");
           await expect
@@ -377,7 +383,9 @@ test("one detail preview per category remains visible and bounded on mobile", as
     });
     expect(response?.status(), `${entry.slug} mobile response`).toBe(200);
     const host = page.locator(`[data-preview-slug="${entry.slug}"]`);
-    await host.scrollIntoViewIfNeeded();
+    await host.evaluate((element) =>
+      element.scrollIntoView({ block: "center" }),
+    );
     await expect(host).toHaveAttribute("data-preview-mounted", "true");
     await expect(host.locator("[data-preview-instance]")).toBeVisible();
     expect(

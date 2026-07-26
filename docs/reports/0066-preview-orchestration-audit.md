@@ -193,6 +193,10 @@ del PR.
 9. Al cambiar material, la prueba desplazaba los controles y desmontaba
    correctamente la preview; ahora vuelve a llevar el host al viewport antes de
    validar el nuevo montaje.
+10. En Linux CI, `scrollIntoViewIfNeeded()` esperaba estabilidad geométrica de
+    una preview animada hasta agotar 180 s. Se sustituyó por
+    `Element.scrollIntoView()` determinista: desplaza el host sin exigir que su
+    contenido animado se vuelva estático.
 
 ## Excepciones justificadas
 
