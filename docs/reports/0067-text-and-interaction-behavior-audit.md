@@ -2,7 +2,7 @@
 
 - **Autor:** Codex
 - **Fecha:** 2026-07-26
-- **Rama:** `fix/text-interaction-behavior-audit` · **Commit de implementación:** `77abcc2`
+- **Rama:** `fix/text-interaction-behavior-audit` · **Commits de implementación:** `77abcc2`, `c9764b4`
 - **Tipo:** fix
 - **Prompt recibido:** demostrar el comportamiento observable de los 22 componentes Text, corregir sus rutas de interacción y extender un contrato ejecutable a los 108 previews clasificados como `interaction`.
 
@@ -115,17 +115,22 @@ Cero `console.error`, `pageerror`, errores de hidratación, `test.skip`, `test.o
 ## Integración y producción
 
 - **PR de implementación:** [#68](https://github.com/M1gu3hb/Morphiq-UI/pull/68).
-- **Checks `validate` / `e2e`:** pendientes.
-- **Merge commit:** pendiente.
-- **Deployment production:** pendiente.
-- **Smoke público:** pendiente.
+- **Checks `validate` / `e2e`:** verdes en el workflow `Quality` `30221484827` (`validate` 1m18s; `e2e` 10m11s).
+- **Merge commit:** `a97422af1518b00be1fa94bf760436ea36a1706b`.
+- **Deployment production:** `dpl_57QAZGC3mtS1ehDzmiyiMEhbKszN`, estado `READY`, build del SHA `a97422af1518b00be1fa94bf760436ea36a1706b`.
+- **URL inmutable:** `https://morphiq-iowj4g5a1-mh-astral-systems.vercel.app`.
+- **Dominio público:** `https://morphiq-ui.vercel.app`.
+- **Smoke público completo:** 84/84 pruebas verdes en 12.9 minutos, un worker.
+- **Suite Text pública:** 26/26 pruebas verdes en 1.3 minutos, un worker.
 
 ## Riesgos, deuda y pendientes
 
 No se alteraron paletas, recetas Clay/Glass/Skeuo/Adaptive, slugs ni rutas. La metadata declarativa debe mantenerse al agregar nuevos componentes `interaction`; el test estructural falla si un slug carece de contrato o modalidad justificada.
 
-Pendiente de este mismo cierre: gate completo, integración a `main`, deployment READY y ejecución pública.
+GitHub Actions emitió una advertencia no bloqueante: `actions/checkout@v4` y `actions/setup-node@v4` declaran Node 20 y GitHub los fuerza a Node 24. No afecta el producto ni este gate; puede atenderse como mantenimiento del workflow.
+
+**Pendientes críticos: cero.**
 
 ## Estado final
 
-**Parcial en rama:** implementación y suites específicas verdes; falta completar integración y producción.
+**Completo:** implementación fusionada, CI verde, producción READY y pruebas públicas verdes.
