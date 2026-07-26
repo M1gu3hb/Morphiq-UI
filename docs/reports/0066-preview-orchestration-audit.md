@@ -197,6 +197,11 @@ del PR.
     una preview animada hasta agotar 180 s. Se sustituyó por
     `Element.scrollIntoView()` determinista: desplaza el host sin exigir que su
     contenido animado se vuelva estático.
+11. En el crawl público, una preview alta podía expandirse después del primer
+    scroll, salir otra vez del umbral y desmontarse antes de la aserción. El
+    helper final vuelve a centrar el host dentro de `expect.poll` hasta observar
+    simultáneamente `mounted=true` y una instancia real. `result-state` y los
+    lotes 16–23 pasaron después del ajuste.
 
 ## Excepciones justificadas
 
@@ -255,5 +260,21 @@ separada, no como cambio silencioso de esta estabilización.
 
 ## Evidencia de integración y producción
 
-Se completará tras checks remotos, merge y validación pública para no registrar
-identificadores inventados.
+- **PR de implementación:** [#64](https://github.com/M1gu3hb/Morphiq-UI/pull/64)
+- **Checks remotos finales del PR #64:** `validate` verde en 1m38s y `e2e`
+  verde en 12m25s.
+- **Merge commit de aplicación:** `565406eac9cb6770b0d54b885a94fdf884cf7b63`.
+- **Deployment de aplicación:** `dpl_3vET1jXG1coLRkQgBpidPTMWhu14`.
+- **Target / estado:** `production` / `READY`.
+- **URL del deployment:** `https://morphiq-48yad2ztl-mh-astral-systems.vercel.app`.
+- **Alias validado:** `https://morphiq-ui.vercel.app`.
+- **Procedencia:** clon limpio de `origin/main`, verificado antes de desplegar
+  con SHA exacto `565406eac9cb6770b0d54b885a94fdf884cf7b63`; Vercel descargó 807 archivos
+  versionados y generó 232/232 páginas.
+- **Crawl público:** los lotes 1–15 pasaron en la primera ejecución; el lote 16
+  reprodujo la carrera de scroll del test, pasó 10/10 tras el fix, y los lotes
+  17–23 pasaron 65/65. La unión auditada es **225/225 fichas**, sin
+  `console.error`, `pageerror`, error de media, hidratación ni rutas rotas.
+- **Smoke público:** home, catálogo, library, studio, detalle Button/Card/Toggle,
+  matriz 11×4, navegación móvil/teclado, viewport, Replay, reduced motion y los
+  cinco cleanups dinámicos pasaron contra el alias público.
