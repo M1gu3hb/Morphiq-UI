@@ -2,7 +2,7 @@
 
 - **Autor:** Codex
 - **Fecha:** 2026-07-26
-- **Rama:** `fix/text-interaction-behavior-audit` · **Commit final:** pendiente de integración
+- **Rama:** `fix/text-interaction-behavior-audit` · **Commit de implementación:** `77abcc2`
 - **Tipo:** fix
 - **Prompt recibido:** demostrar el comportamiento observable de los 22 componentes Text, corregir sus rutas de interacción y extender un contrato ejecutable a los 108 previews clasificados como `interaction`.
 
@@ -113,7 +113,7 @@ Cero `console.error`, `pageerror`, errores de hidratación, `test.skip`, `test.o
 
 ## Integración y producción
 
-- **PR de implementación:** pendiente.
+- **PR de implementación:** [#68](https://github.com/M1gu3hb/Morphiq-UI/pull/68).
 - **Checks `validate` / `e2e`:** pendientes.
 - **Merge commit:** pendiente.
 - **Deployment production:** pendiente.
