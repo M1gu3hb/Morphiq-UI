@@ -215,8 +215,10 @@ test("typewriter clears its scheduled timeout on preview unmount", async ({
 }) => {
   await installResourceAudit(page);
   await mountPreview(page, "typewriter-text");
+  await expect
+    .poll(async () => (await snapshot(page)).timeouts)
+    .toBeGreaterThan(0);
   const mounted = await snapshot(page);
-  expect(mounted.timeouts).toBeGreaterThan(0);
 
   await unmountPreview(page, "typewriter-text");
   await expect

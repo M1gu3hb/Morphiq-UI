@@ -202,6 +202,33 @@ del PR.
     helper final vuelve a centrar el host dentro de `expect.poll` hasta observar
     simultáneamente `mounted=true` y una instancia real. `result-state` y los
     lotes 16–23 pasaron después del ajuste.
+12. La repetición del crawl demostró que `result-state` no era solo una carrera
+    del test: sus cuatro paneles hacen crecer el host hasta que 20 % de su área
+    puede superar la altura visible. `PreviewHost` conserva el 20 % para
+    previews normales y lo limita a 160 px para previews altas, con thresholds
+    0.00–0.20 que detectan también la salida. Una prueba con entries
+    deterministas reproduce ratio 0.15 + 300 px visibles: fallaba antes y pasa
+    después del fix.
+13. Bajo la carga del crawl completo, el test de `text-reveal` podía hacer un
+    único `scrollIntoView` antes de que el observer estabilizara el montaje. La
+    prueba ahora repite la acción dentro de `expect.poll`, igual que el helper
+    del crawl: espera una condición observable, no un tiempo fijo.
+14. `gallery-grid` usa imágenes remotas de Picsum y una respuesta tardía podía
+    superar el timeout general de 7.5 s aunque el mismo lote pasara de inmediato
+    al repetirlo. La auditoría de assets conserva la exigencia
+    `complete && naturalWidth > 0`, pero dispone de 20 s únicamente para medios
+    remotos; no ignora ni sustituye una imagen rota.
+15. En otra corrida completa, el click único de Replay de `loading-overlay`
+    quedó sin cambio observable bajo carga, aunque el lote 12 completo pasó al
+    repetirlo aislado. El crawl ahora incluye el click dentro de
+    `expect.poll`: si el evento o el remount todavía no se ha procesado, vuelve
+    a accionar; si Replay está roto, la key nunca cambia y la prueba sigue
+    fallando. No se sustituyó la comprobación por una espera temporal.
+16. La instrumentación de cleanup de `typewriter-text` tomaba su snapshot
+    inmediatamente después del montaje y, bajo carga, podía adelantarse al
+    efecto que programa el timeout. Ahora espera primero que el contador
+    instrumentado sea mayor que cero y después demuestra que disminuye al
+    desmontar; la aserción sigue verificando cleanup real.
 
 ## Excepciones justificadas
 
@@ -226,7 +253,7 @@ Después de `npm ci`, los comandos obligatorios se ejecutaron explícitamente:
 | `npm run test:preview-policy` | 225, 47 cleanup files, 106 overrides |
 | `npm run build` | 232/232 páginas estáticas |
 | `npm run check` | verde con todos los gates anteriores |
-| `npm run test:e2e` | **46/46** Chromium, 0 retries y 0 errores |
+| `npm run test:e2e` | **47/47** Chromium, 0 retries y 0 errores |
 
 El verificador de política produjo:
 

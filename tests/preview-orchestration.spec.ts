@@ -148,10 +148,14 @@ test.describe("preview orchestration and catalog hierarchy", () => {
     const catalogHost = page.locator('[data-preview-slug="text-reveal"]');
     await expect(catalogHost).toHaveAttribute("data-preview-behavior", "once-replay");
     await expect(catalogHost).toHaveAttribute("data-preview-mounted", "false");
-    await catalogHost.evaluate((element) =>
-      element.scrollIntoView({ block: "center" }),
-    );
-    await expect(catalogHost).toHaveAttribute("data-preview-mounted", "true");
+    await expect
+      .poll(async () => {
+        await catalogHost.evaluate((element) =>
+          element.scrollIntoView({ block: "center" }),
+        );
+        return catalogHost.getAttribute("data-preview-mounted");
+      })
+      .toBe("true");
     await expect(catalogHost).toHaveAttribute("data-preview-playing", "true");
 
     await page.goto("/components/text-reveal");
@@ -243,6 +247,98 @@ test.describe("preview orchestration and catalog hierarchy", () => {
     await page.goto("/components/button");
 
     const host = page.locator('[data-preview-slug="button"]');
+    await expect(host).toHaveAttribute("data-preview-mounted", "true");
+    await expect(host.locator("[data-preview-instance]")).toBeVisible();
+
+    expectNoBrowserErrors(errors);
+  });
+
+  test("keeps a very tall preview mounted while a meaningful area remains visible", async ({
+    page,
+  }) => {
+    const errors = watchBrowserErrors(page);
+    await page.addInitScript(() => {
+      class TallPreviewObserver {
+        readonly root = null;
+        readonly rootMargin = "0px";
+        readonly thresholds = [0, 0.2];
+
+        constructor(private callback: IntersectionObserverCallback) {}
+
+        disconnect() {}
+
+        observe(target: Element) {
+          const firstBounds = DOMRectReadOnly.fromRect({
+            height: 280,
+            width: 800,
+          });
+          const firstIntersection = DOMRectReadOnly.fromRect({
+            height: 200,
+            width: 800,
+          });
+          window.queueMicrotask(() => {
+            this.callback(
+              [
+                {
+                  boundingClientRect: firstBounds,
+                  intersectionRatio: 0.5,
+                  intersectionRect: firstIntersection,
+                  isIntersecting: true,
+                  rootBounds: null,
+                  target,
+                  time: performance.now(),
+                },
+              ],
+              this as unknown as IntersectionObserver,
+            );
+          });
+
+          window.setTimeout(() => {
+            const tallBounds = DOMRectReadOnly.fromRect({
+              height: 2_000,
+              width: 800,
+            });
+            const tallIntersection = DOMRectReadOnly.fromRect({
+              height: 300,
+              width: 800,
+            });
+            this.callback(
+              [
+                {
+                  boundingClientRect: tallBounds,
+                  intersectionRatio: 0.15,
+                  intersectionRect: tallIntersection,
+                  isIntersecting: true,
+                  rootBounds: null,
+                  target,
+                  time: performance.now(),
+                },
+              ],
+              this as unknown as IntersectionObserver,
+            );
+            document.documentElement.dataset.tallPreviewEntry = "delivered";
+          }, 50);
+        }
+
+        takeRecords() {
+          return [];
+        }
+
+        unobserve() {}
+      }
+
+      Object.defineProperty(window, "IntersectionObserver", {
+        configurable: true,
+        value: TallPreviewObserver,
+      });
+    });
+    await page.goto("/components/result-state");
+
+    const host = page.locator('[data-preview-slug="result-state"]');
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-tall-preview-entry",
+      "delivered",
+    );
     await expect(host).toHaveAttribute("data-preview-mounted", "true");
     await expect(host.locator("[data-preview-instance]")).toBeVisible();
 

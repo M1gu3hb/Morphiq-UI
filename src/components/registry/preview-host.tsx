@@ -27,6 +27,24 @@ type PreviewHostProps = {
   variant: string;
 };
 
+const PREVIEW_VISIBILITY_RATIO = 0.2;
+const TALL_PREVIEW_VISIBLE_CAP = 160;
+const PREVIEW_THRESHOLDS = Array.from(
+  { length: 21 },
+  (_, index) => index / 100,
+);
+
+function hasMeaningfulVisibleArea(entry: IntersectionObserverEntry) {
+  const requiredVisibleHeight = Math.min(
+    entry.boundingClientRect.height * PREVIEW_VISIBILITY_RATIO,
+    TALL_PREVIEW_VISIBLE_CAP,
+  );
+  return (
+    entry.isIntersecting &&
+    entry.intersectionRect.height >= requiredVisibleHeight
+  );
+}
+
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
 
@@ -86,15 +104,14 @@ export function PreviewHost({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const nextVisible =
-          entry.isIntersecting && entry.intersectionRatio >= 0.2;
+        const nextVisible = hasMeaningfulVisibleArea(entry);
         if (visibleRef.current === nextVisible) return;
 
         visibleRef.current = nextVisible;
         setVisible(nextVisible);
         if (nextVisible) setCycle((current) => current + 1);
       },
-      { rootMargin: "0px", threshold: [0, 0.2] },
+      { rootMargin: "0px", threshold: PREVIEW_THRESHOLDS },
     );
 
     observer.observe(host);

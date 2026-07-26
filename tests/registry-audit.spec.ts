@@ -153,9 +153,12 @@ test.describe("all registry detail pages", () => {
                       image instanceof HTMLImageElement &&
                       image.complete &&
                       image.naturalWidth > 0,
-                  ),
+                    ),
                 ),
-              { message: `${entry.slug} has an image asset that did not load` },
+              {
+                message: `${entry.slug} has an image asset that did not load`,
+                timeout: 20_000,
+              },
             )
             .toBe(true);
         }
@@ -281,9 +284,11 @@ test.describe("all registry detail pages", () => {
             .toBeGreaterThan(cycleBeforeExit);
 
           const keyBeforeReplay = await host.getAttribute("data-preview-key");
-          await replay.click();
           await expect
-            .poll(() => host.getAttribute("data-preview-key"))
+            .poll(async () => {
+              await replay.click();
+              return host.getAttribute("data-preview-key");
+            })
             .not.toBe(keyBeforeReplay);
         }
 
