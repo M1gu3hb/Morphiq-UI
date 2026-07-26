@@ -14,6 +14,8 @@ archivos existentes sin descartar ni sobrescribir cambios y se mantuvieron fuera
 del staging todos los prompts, mapas, ZIP y directorios de referencia ajenos.
 El primer commit auditado y recuperado es
 `70dc78bd47b0c90d9d4a9a06a26ddeac7d365e8e`.
+La suite sistemática y el verificador quedaron en
+`d64925f24b055bc6dc2317bc3f3f8511583321ec`.
 
 La diferencia funcional introduce `PreviewHost`, política de ejecución,
 catálogo familia → material con estado en URL, Replay en fichas, fallback sin
