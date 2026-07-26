@@ -7,6 +7,7 @@ import { join } from "node:path";
 import {
   expect,
   test,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -96,6 +97,26 @@ function captureErrors(page: Page) {
   };
 }
 
+async function exposePreview(host: Locator, slug: string) {
+  await expect
+    .poll(
+      async () => {
+        await host.evaluate((element) =>
+          element.scrollIntoView({ block: "center" }),
+        );
+        return {
+          instances: await host.locator("[data-preview-instance]").count(),
+          mounted: await host.getAttribute("data-preview-mounted"),
+        };
+      },
+      {
+        message: `${slug} did not stabilize after entering the viewport`,
+      },
+    )
+    .toEqual({ instances: 1, mounted: "true" });
+  await expect(host.locator("[data-preview-instance]")).toBeVisible();
+}
+
 test.describe("all registry detail pages", () => {
   test.describe.configure({ mode: "serial", timeout: 180_000 });
 
@@ -121,11 +142,7 @@ test.describe("all registry detail pages", () => {
         ).toBeVisible();
 
         const host = page.locator(`[data-preview-slug="${entry.slug}"]`);
-        await host.evaluate((element) =>
-          element.scrollIntoView({ block: "center" }),
-        );
-        await expect(host).toHaveAttribute("data-preview-mounted", "true");
-        await expect(host.locator("[data-preview-instance]")).toBeVisible();
+        await exposePreview(host, entry.slug);
         if ((await host.locator("img").count()) > 0) {
           await expect
             .poll(
@@ -192,12 +209,8 @@ test.describe("all registry detail pages", () => {
           await page
             .locator(`[data-detail-material="${material}"]`)
             .click();
-          await host.evaluate((element) =>
-            element.scrollIntoView({ block: "center" }),
-          );
-          await expect(host).toHaveAttribute("data-preview-mounted", "true");
+          await exposePreview(host, entry.slug);
           await expect(host).toHaveAttribute("data-preview-material", material);
-          await expect(host.locator("[data-preview-instance]")).toBeVisible();
 
           if (process.env.AUDIT_SCREENSHOTS === "1") {
             const directory = join(
@@ -259,10 +272,7 @@ test.describe("all registry detail pages", () => {
           await expect(host).toHaveAttribute("data-preview-mounted", "false");
           await expect(host).toHaveAttribute("data-preview-playing", "false");
 
-          await host.evaluate((element) =>
-            element.scrollIntoView({ block: "center" }),
-          );
-          await expect(host).toHaveAttribute("data-preview-mounted", "true");
+          await exposePreview(host, entry.slug);
           await expect(host).toHaveAttribute("data-preview-playing", "true");
           await expect
             .poll(async () =>
@@ -383,11 +393,7 @@ test("one detail preview per category remains visible and bounded on mobile", as
     });
     expect(response?.status(), `${entry.slug} mobile response`).toBe(200);
     const host = page.locator(`[data-preview-slug="${entry.slug}"]`);
-    await host.evaluate((element) =>
-      element.scrollIntoView({ block: "center" }),
-    );
-    await expect(host).toHaveAttribute("data-preview-mounted", "true");
-    await expect(host.locator("[data-preview-instance]")).toBeVisible();
+    await exposePreview(host, entry.slug);
     expect(
       await page.evaluate(
         () =>
