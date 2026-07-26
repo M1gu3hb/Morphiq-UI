@@ -305,3 +305,33 @@ separada, no como cambio silencioso de esta estabilización.
 - **Smoke público:** home, catálogo, library, studio, detalle Button/Card/Toggle,
   matriz 11×4, navegación móvil/teclado, viewport, Replay, reduced motion y los
   cinco cleanups dinámicos pasaron contra el alias público.
+
+### Cierre posterior al bug de previews altas
+
+La primera repetición pública completa reveló que `result-state` podía oscilar
+entre montaje y desmontaje por medir únicamente el ratio del host expandido. El
+arreglo y su evidencia final se integraron aparte para no reescribir el PR
+original:
+
+- **PR del fix de producción:** [#66](https://github.com/M1gu3hb/Morphiq-UI/pull/66).
+- **Commit auditado del fix:**
+  `fffcc8efc92d067063babdd8468a369bf4fd6b34`.
+- **Checks de GitHub:** `validate` y `e2e` completados con `SUCCESS`; mergeability
+  `CLEAN`.
+- **Merge final de aplicación en `main`:**
+  `0868b11b52d0df8710a72b0063f378b7cde21834`.
+- **Deployment final de aplicación:**
+  `dpl_GKqzDtghgThdKhe261xidFYnEKW1`.
+- **URL versionada:**
+  `https://morphiq-ltfqlqpql-mh-astral-systems.vercel.app`.
+- **Target / estado:** `production` / `READY`; alias
+  `https://morphiq-ui.vercel.app`.
+- **Procedencia final:** clon temporal limpio de `origin/main`, verificado en
+  `0868b11b52d0df8710a72b0063f378b7cde21834` antes de subir 807 archivos;
+  Vercel generó 232/232 páginas.
+- **Validación pública final:** `PLAYWRIGHT_BASE_URL=https://morphiq-ui.vercel.app
+  npm run test:e2e` pasó **47/47** en 10.9 min. Los 23 lotes cubrieron
+  **225/225** fichas sin `console.error`, `pageerror`, error de hidratación,
+  error boundary, asset roto ni fallo de media; `result-state` pasó dentro del
+  lote 16.
+- **HTTP final:** `/` respondió 200 y una ruta inexistente respondió 404.
