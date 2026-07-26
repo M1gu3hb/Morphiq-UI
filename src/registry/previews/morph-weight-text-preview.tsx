@@ -20,7 +20,7 @@ export function MorphWeightTextPreview({ material, variant, size, state }: Previ
       className={state === "disabled" ? "text-[clamp(30px,7vw,70px)]/[.98] tracking-[-0.065em] text-[#171817] opacity-55 dark:text-[#f1efe9]" : "text-[clamp(30px,7vw,70px)]/[.98] tracking-[-0.065em] text-[#171817] dark:text-[#f1efe9]"}
       data-material={material}
       data-size={asSize(size)}
-      focusable={state === "focus"}
+      focusable={state !== "disabled"}
       from={360}
       to={850}
       variant={asVariant(variant)}

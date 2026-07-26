@@ -17,6 +17,7 @@ import {
   assertPreviewPolicies,
   getPreviewBehavior,
 } from "@/registry/preview-policy";
+import { getPreviewGuide } from "@/registry/preview-contracts";
 import type { RegistryCategory } from "@/registry/schema";
 
 const CATEGORY_ORDER: readonly RegistryCategory[] = [
@@ -310,6 +311,7 @@ export function ComponentCatalog({ locale }: { locale: Locale }) {
         ) : (
           visibleComponents.map((entry) => {
             const name = locale === "es" ? entry.nameEs : entry.name;
+            const previewGuide = getPreviewGuide(entry);
 
             return (
               <article className="catalog-card" id={entry.slug} key={entry.slug}>
@@ -333,6 +335,14 @@ export function ComponentCatalog({ locale }: { locale: Locale }) {
                         {locale === "es"
                           ? entry.descriptionEs
                           : entry.description}
+                      </p>
+                      <p
+                        className="mt-[9px] text-[10px] font-bold leading-[1.55] text-[#65645c]"
+                        data-preview-interaction-hint=""
+                      >
+                        {locale === "es"
+                          ? previewGuide.hint.es
+                          : previewGuide.hint.en}
                       </p>
                     </div>
                     <Link

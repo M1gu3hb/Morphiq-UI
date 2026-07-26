@@ -16,6 +16,7 @@ import {
   assertPreviewPolicies,
   getPreviewBehavior,
 } from "@/registry/preview-policy";
+import { getPreviewGuide } from "@/registry/preview-contracts";
 import { findRegistryEntry, type PreviewState } from "@/registry/schema";
 import { useLocale } from "@/lib/client-locale";
 import { tr } from "@/lib/i18n";
@@ -150,7 +151,8 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
     );
   }
 
-  const behavior = getPreviewBehavior(entry);
+  const behavior = getPreviewBehavior(entry, variant);
+  const previewGuide = getPreviewGuide(entry, variant);
   const canReplay =
     behavior === "once-replay" || behavior === "passive-loop";
 
@@ -273,11 +275,13 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
                   </button>
                 ))}
               </Group>
-              <p className="m-0 text-[11px] leading-[1.6] text-[#65645c]">
-                {t(
-                  "Hover and press the component itself — those states are live, not simulated.",
-                  "Pasa el cursor y presiona el componente — esos estados son reales, no simulados.",
-                )}
+              <p
+                className="m-0 text-[11px] leading-[1.6] text-[#65645c]"
+                data-preview-interaction-hint=""
+              >
+                {locale === "es"
+                  ? previewGuide.hint.es
+                  : previewGuide.hint.en}
               </p>
             </div>
           </div>

@@ -38,7 +38,7 @@ export function RollingText({
               <span
                 className={cn(
                   "flex h-[2em] flex-col [transform-style:preserve-3d] transition-[transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  "group-hover/mq-roll:[transform:translateY(-50%)_rotateX(-90deg)] group-focus-visible/mq-roll:[transform:translateY(-50%)_rotateX(-90deg)]",
+                  "group-hover/mq-roll:[transform:translateY(-50%)_rotateX(-90deg)] group-focus-visible/mq-roll:[transform:translateY(-50%)_rotateX(-90deg)] group-active/mq-roll:[transform:translateY(-50%)_rotateX(-90deg)]",
                   "motion-reduce:![transform:none] motion-reduce:transition-none forced-colors:![transform:none]",
                 )}
                 style={{ transitionDelay: variant === "staggered" ? `${index * 32}ms` : "0ms" }}
