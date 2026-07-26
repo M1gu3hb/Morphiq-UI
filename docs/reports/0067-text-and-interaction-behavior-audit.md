@@ -81,6 +81,7 @@ La auditoría contractual detectó además varios selectores asumidos incorrecta
 6. **Cleanup dinámico no cubría `word-rotate`** → riesgo no observado de intervalo vivo → test de desmontaje que vigila el intervalo.
 7. **Selector de `swipe-cards` tratado como slider** → el componente accesible usa botones de decisión y flechas, no `role=slider` → contrato activa el botón real y observa el cambio del mazo.
 8. **Opción vacía de un `<select>` confundida con opción inexistente en el runner** → aserción basada en truthiness → comparación explícita con `undefined`.
+9. **CI podía muestrear `glitch-text` únicamente durante su tramo de reposo** → los keyframes `steps(1,end)` concentran el glitch visible en el 14–18% final del ciclo y el polling visual podía aliñarse con el 82–86% estable → contrato específico que verifica deltas reales en los keyframes y avance de `animation.currentTime`, una señal permitida y no dependiente del reloj de muestreo.
 
 No se encontró ningún Text que fuera un no-op total. Varios efectos eran legítimamente sutiles (`neon-text`, `glitch-text`, `sparkles-text`), pero su animación y contenido legible se comprobaron de forma independiente.
 

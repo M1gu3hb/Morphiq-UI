@@ -181,6 +181,49 @@ async function runningAnimations(host: Locator) {
   );
 }
 
+async function loopSignal(host: Locator, slug: string) {
+  if (slug !== "glitch-text") return visualSnapshot(host);
+
+  return host.evaluate((element) =>
+    element
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.playState === "running")
+      .map((animation) => {
+        const effect = animation.effect;
+        const keyframes =
+          effect instanceof KeyframeEffect
+            ? effect.getKeyframes().map((frame) => ({
+                clipPath: frame.clipPath?.toString() ?? "",
+                transform: frame.transform?.toString() ?? "",
+              }))
+            : [];
+        return {
+          currentTime:
+            typeof animation.currentTime === "number"
+              ? Math.round(animation.currentTime)
+              : null,
+          keyframes,
+        };
+      }),
+  );
+}
+
+async function glitchHasVisualKeyframes(host: Locator) {
+  return host.evaluate((element) =>
+    element.getAnimations({ subtree: true }).some((animation) => {
+      const effect = animation.effect;
+      if (!(effect instanceof KeyframeEffect)) return false;
+      const frames = effect.getKeyframes().map((frame) =>
+        JSON.stringify({
+          clipPath: frame.clipPath?.toString() ?? "",
+          transform: frame.transform?.toString() ?? "",
+        }),
+      );
+      return new Set(frames).size > 1;
+    }),
+  );
+}
+
 test.describe("Text interaction behavior contracts", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -408,18 +451,24 @@ test.describe("Text loop behavior contracts", () => {
       const firstCycle = Number(
         await host.getAttribute("data-preview-cycle"),
       );
-      const initial = await visualSnapshot(host);
+      const initial = await loopSignal(host, slug);
+      if (slug === "glitch-text") {
+        expect(
+          await glitchHasVisualKeyframes(host),
+          "glitch-text needs keyframes with a real visual delta",
+        ).toBe(true);
+      }
       await expect
         .poll(
           async () =>
-            JSON.stringify(await visualSnapshot(host)) !==
+            JSON.stringify(await loopSignal(host, slug)) !==
             JSON.stringify(initial),
           { message: `${slug} had no perceptible running change` },
         )
         .toBe(true);
 
       const keyBeforeReplay = await host.getAttribute("data-preview-key");
-      const phaseBeforeReplay = await visualSnapshot(host);
+      const phaseBeforeReplay = await loopSignal(host, slug);
       await page
         .getByRole("button", {
           name: /replay preview|repetir vista previa/i,
@@ -431,7 +480,7 @@ test.describe("Text loop behavior contracts", () => {
       await expect
         .poll(
           async () =>
-            JSON.stringify(await visualSnapshot(host)) !==
+            JSON.stringify(await loopSignal(host, slug)) !==
             JSON.stringify(phaseBeforeReplay),
           { message: `${slug} Replay did not reset its visual phase` },
         )
@@ -450,11 +499,11 @@ test.describe("Text loop behavior contracts", () => {
       await expect
         .poll(async () => Number(await host.getAttribute("data-preview-cycle")))
         .toBeGreaterThan(firstCycle);
-      const reentry = await visualSnapshot(host);
+      const reentry = await loopSignal(host, slug);
       await expect
         .poll(
           async () =>
-            JSON.stringify(await visualSnapshot(host)) !==
+            JSON.stringify(await loopSignal(host, slug)) !==
             JSON.stringify(reentry),
           { message: `${slug} did not resume after viewport re-entry` },
         )
