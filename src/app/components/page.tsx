@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { ComponentCatalog } from "@/components/component-catalog";
 import { registry } from "@/registry";
@@ -26,7 +27,16 @@ export default function ComponentsPage() {
           )}
         </p>
       </header>
-      <ComponentCatalog locale={locale} />
+      <Suspense
+        fallback={
+          <div
+            aria-hidden="true"
+            className="catalog-wrap page-grid min-h-[480px]"
+          />
+        }
+      >
+        <ComponentCatalog locale={locale} />
+      </Suspense>
     </main>
   );
 }

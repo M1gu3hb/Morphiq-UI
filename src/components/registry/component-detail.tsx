@@ -2,9 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+import { PreviewHost } from "@/components/registry/preview-host";
 import { SiteHeader } from "@/components/site-header";
 import { registry } from "@/registry";
+import {
+  assertPreviewPolicies,
+  getPreviewBehavior,
+} from "@/registry/preview-policy";
 import { findRegistryEntry, type PreviewState } from "@/registry/schema";
 import { useLocale } from "@/lib/client-locale";
 import { tr } from "@/lib/i18n";
@@ -23,6 +34,8 @@ import type { StyleSlug } from "@/lib/component-data";
  * component has no invalid state simply renders its default.
  */
 const STATES: PreviewState[] = ["default", "focus", "loading", "disabled", "error"];
+
+assertPreviewPolicies(registry);
 
 /**
  * The state chips used to print their raw English key. They are localized now
@@ -98,6 +111,7 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
   const [variant, setVariant] = useState(entry?.variants[0]?.id ?? "primary");
   const [size, setSize] = useState(entry?.sizes[1]?.id ?? entry?.sizes[0]?.id ?? "md");
   const [state, setState] = useState<PreviewState>("default");
+  const [replayToken, setReplayToken] = useState(0);
   const [copied, setCopied] = useState<"code" | "ai" | null>(null);
   const [copyError, setCopyError] = useState("");
   // `copied` is a single shared slot for both buttons, so a second copy inside
@@ -136,7 +150,9 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
     );
   }
 
-  const Preview = entry.Preview;
+  const behavior = getPreviewBehavior(entry);
+  const canReplay =
+    behavior === "once-replay" || behavior === "passive-loop";
 
   async function copy(contents: string, kind: "code" | "ai") {
     try {
@@ -177,8 +193,31 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
         {/* ---------------------------------------------------------- preview */}
         <div className="flex flex-col gap-[18px]">
           <div className="overflow-hidden rounded-[33px] border border-[rgba(23,24,23,0.13)] bg-[rgba(255,255,255,0.3)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_15px_30px_rgba(27,25,22,0.06)]">
-            <div className={`grid min-h-[320px] place-items-center p-[32px] ${STAGE[material]}`}>
-              <Preview material={material} variant={variant} size={size} state={state} />
+            <div
+              className={`relative grid min-h-[320px] place-items-center p-[32px] ${STAGE[material]}`}
+            >
+              {canReplay ? (
+                <button
+                  className={`${CHIP} absolute top-[16px] right-[16px] z-20 inline-flex items-center gap-[7px] normal-case tracking-normal`}
+                  data-preview-replay-button=""
+                  onClick={() => setReplayToken((current) => current + 1)}
+                  type="button"
+                >
+                  <RotateCcw aria-hidden="true" size={13} />
+                  {t("Replay preview", "Repetir vista previa")}
+                </button>
+              ) : null}
+              <PreviewHost
+                behavior={behavior}
+                category={entry.category}
+                material={material}
+                Preview={entry.Preview}
+                replayToken={replayToken}
+                size={size}
+                slug={entry.slug}
+                state={state}
+                variant={variant}
+              />
             </div>
             <div className="flex flex-col gap-[18px] p-[25px]">
               <Group label={t("Material", "Material")}>
@@ -186,6 +225,7 @@ export function ComponentDetail({ slug, source }: { slug: string; source: string
                   <button
                     aria-pressed={material === value}
                     className={`${CHIP} ${material === value ? CHIP_ON : ""}`}
+                    data-detail-material={value}
                     key={value}
                     onClick={() => setMaterial(value)}
                     type="button"
