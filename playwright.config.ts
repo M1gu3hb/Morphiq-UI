@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
-const baseURL = `http://127.0.0.1:${port}`;
+const localBaseURL = `http://127.0.0.1:${port}`;
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? localBaseURL;
 
 function findSystemChromium() {
   const candidates = [
@@ -47,15 +48,17 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
-  webServer: {
-    command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${port}`,
-    env: {
-      NEXT_TELEMETRY_DISABLED: "1",
-    },
-    reuseExistingServer: false,
-    timeout: 180_000,
-    url: baseURL,
-  },
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${port}`,
+        env: {
+          NEXT_TELEMETRY_DISABLED: "1",
+        },
+        reuseExistingServer: false,
+        timeout: 180_000,
+        url: localBaseURL,
+      },
   workers: 1,
   projects: [
     {
