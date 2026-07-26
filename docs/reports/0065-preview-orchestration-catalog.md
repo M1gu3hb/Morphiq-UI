@@ -44,8 +44,11 @@ No cambió ningún slug, entry, preview distribuible, receta material o ruta.
 `src/components/registry/preview-host.tsx` es la frontera común del catálogo y la
 ficha individual:
 
-- `IntersectionObserver` usa `threshold: [0, 0.2]` y `rootMargin: "0px"`.
-- El subárbol no se monta hasta intersectar al 20 % y se desmonta al salir.
+- `IntersectionObserver` usa thresholds granulares de 0 a 0.2 y
+  `rootMargin: "0px"`.
+- El subárbol se monta al mostrar el 20 % de una preview normal. En previews muy
+  altas el requisito se limita a 160 px visibles para evitar un ciclo
+  montar→expandir→desmontar imposible de satisfacer; al salir se desmonta.
 - Una caja mínima de 280 px reserva espacio y evita un salto importante.
 - `mounted`, `visible` y `active` describen estado real del DOM.
 - `playing` solo es `true` para `passive-loop` y `once-replay` visibles, con
