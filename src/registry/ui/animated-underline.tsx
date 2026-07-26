@@ -61,7 +61,7 @@ export function AnimatedUnderline({
           className={cn(
             "pointer-events-none absolute inset-x-0 bottom-[-0.12em] h-[var(--mq-underline-thickness,3px)] origin-left rounded-full bg-[var(--mq-underline-color,currentColor)] forced-colors:bg-[CanvasText]",
             variant === "interaction"
-              ? "scale-x-0 transition-[scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/mq-underline:scale-x-100 group-focus-visible/mq-underline:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+              ? "scale-x-0 transition-[scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/mq-underline:scale-x-100 group-focus-visible/mq-underline:scale-x-100 group-active/mq-underline:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
               : "animate-[mq-underline-enter_620ms_cubic-bezier(0.22,1,0.36,1)_both] motion-reduce:animate-none motion-reduce:scale-x-100",
           )}
         />

@@ -20,7 +20,7 @@ export function RollingTextPreview({ material, variant, size, state }: PreviewPr
       className={state === "disabled" ? "text-[clamp(30px,7vw,68px)]/[1] font-black tracking-[-0.06em] text-[#171817] opacity-55 dark:text-[#f1efe9]" : "text-[clamp(30px,7vw,68px)]/[1] font-black tracking-[-0.06em] text-[#171817] dark:text-[#f1efe9]"}
       data-material={material}
       data-size={asSize(size)}
-      focusable={state === "focus"}
+      focusable={state !== "disabled"}
       variant={asVariant(variant)}
     >
       Roll forward

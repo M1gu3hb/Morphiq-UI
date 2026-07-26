@@ -21,7 +21,7 @@ export function AnimatedUnderlinePreview({ material, variant, size, state }: Pre
       color="#7c3aed"
       data-material={material}
       data-size={asSize(size)}
-      focusable={state === "focus"}
+      focusable={state !== "disabled"}
       variant={asVariant(variant)}
     >
       Follow the line

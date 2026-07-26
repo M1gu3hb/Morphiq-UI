@@ -35,7 +35,7 @@ export function LetterSwap({
               <span
                 className={cn(
                   "flex flex-col transition-[translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                  "group-hover/mq-letter:-translate-y-1/2 group-focus-visible/mq-letter:-translate-y-1/2",
+                  "group-hover/mq-letter:-translate-y-1/2 group-focus-visible/mq-letter:-translate-y-1/2 group-active/mq-letter:-translate-y-1/2",
                   "motion-reduce:!translate-y-0 motion-reduce:transition-none forced-colors:!translate-y-0",
                 )}
                 style={{ transitionDelay: variant === "staggered" ? `${index * 24}ms` : "0ms" }}

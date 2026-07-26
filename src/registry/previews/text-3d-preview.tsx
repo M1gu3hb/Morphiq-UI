@@ -20,6 +20,7 @@ export function Text3DPreview({ material, variant, size, state }: PreviewProps) 
       className={state === "disabled" ? "text-[clamp(32px,8vw,76px)]/[.94] font-black tracking-[-0.07em] text-[#242522] opacity-55 dark:text-[#f1efe9]" : "text-[clamp(32px,8vw,76px)]/[.94] font-black tracking-[-0.07em] text-[#242522] dark:text-[#f1efe9]"}
       data-material={material}
       data-size={asSize(size)}
+      focusable={state !== "disabled"}
       variant={asVariant(variant)}
     >
       Deep type

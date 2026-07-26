@@ -225,3 +225,19 @@ test("typewriter clears its scheduled timeout on preview unmount", async ({
     .poll(async () => (await snapshot(page)).timeouts)
     .toBeLessThan(mounted.timeouts);
 });
+
+test("word rotate clears its interval when its preview leaves the viewport", async ({
+  page,
+}) => {
+  await installResourceAudit(page);
+  await mountPreview(page, "word-rotate");
+  await expect
+    .poll(async () => (await snapshot(page)).intervals)
+    .toBeGreaterThan(0);
+  const mounted = await snapshot(page);
+
+  await unmountPreview(page, "word-rotate");
+  await expect
+    .poll(async () => (await snapshot(page)).intervals)
+    .toBeLessThan(mounted.intervals);
+});

@@ -19,7 +19,7 @@ export function LetterSwapPreview({ material, variant, size, state }: PreviewPro
       className="text-[clamp(28px,6vw,60px)]/[1] font-black tracking-[-0.055em] text-[#171817] dark:text-[#f1efe9]"
       data-material={material}
       data-size={asSize(size)}
-      focusable={state === "focus"}
+      focusable={state !== "disabled"}
       variant={asVariant(variant)}
     >
       Rollover

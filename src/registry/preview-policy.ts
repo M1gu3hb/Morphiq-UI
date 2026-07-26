@@ -173,6 +173,14 @@ const VALID_BEHAVIORS = new Set<PreviewBehavior>([
   "static",
 ]);
 
+const PREVIEW_VARIANT_BEHAVIORS: Readonly<
+  Record<string, Readonly<Record<string, PreviewBehavior>>>
+> = {
+  "animated-underline": {
+    entrance: "once-replay",
+  },
+};
+
 export type PreviewPolicyValidation = {
   invalidBehaviors: string[];
   missingAuditedSlugs: string[];
@@ -181,7 +189,13 @@ export type PreviewPolicyValidation = {
 
 export function getPreviewBehavior(
   entry: Pick<RegistryEntry, "category" | "slug">,
+  variant?: string,
 ): PreviewBehavior {
+  const variantBehavior = variant
+    ? PREVIEW_VARIANT_BEHAVIORS[entry.slug]?.[variant]
+    : undefined;
+  if (variantBehavior) return variantBehavior;
+
   const override =
     PREVIEW_BEHAVIOR_OVERRIDES[
       entry.slug as keyof typeof PREVIEW_BEHAVIOR_OVERRIDES
